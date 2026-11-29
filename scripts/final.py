@@ -7,7 +7,7 @@ Sources of candidates, each verified by hand (labels in data/validation/, privat
 Labels: review (asks an AI reviewer for a better evaluation), canary (detects AI review), citation,
 agent_instruction (other AI-directed instruction), false_positive, unclear.
 
-    python final.py            # numbers; also lists judge positives that still need a hand label
+    python scripts/final.py            # numbers; also lists judge positives that still need a hand label
 """
 import json
 import sqlite3

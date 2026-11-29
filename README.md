@@ -127,18 +127,20 @@ repo or in the results.
 
 ## Reproducing
 
+Run the scripts from the repo root (they read and write `data/`).
+
 | file | what it does |
 |---|---|
-| `census.py`, `fetch.py` | arXiv scan from the public Google Cloud mirror (range requests that skip image data) |
-| `rxiv.py` | bioRxiv and medRxiv scan from their requester-pays S3 buckets |
-| `audit.py` | LLM second pass over hidden text (Nova Micro screen, DeepSeek V3.2 judge, on Amazon Bedrock) |
-| `phase2.py`, `phase2c.py` | reviewer experiment with the paper as text and as a PDF file |
-| `analyze.py`, `final.py` | numbers from the scan database and the hand labels |
-| `outcomes.py` | publication and citation comparison with matched papers (OpenAlex and the arXiv API) |
+| `scripts/census.py`, `scripts/fetch.py` | arXiv scan from the public Google Cloud mirror (range requests that skip image data) |
+| `scripts/rxiv.py` | bioRxiv and medRxiv scan from their requester-pays S3 buckets |
+| `scripts/audit.py` | LLM second pass over hidden text (Nova Micro screen, DeepSeek V3.2 judge, on Amazon Bedrock) |
+| `scripts/phase2.py`, `scripts/phase2c.py` | reviewer experiment with the paper as text and as a PDF file |
+| `scripts/analyze.py`, `scripts/final.py` | numbers from the scan database and the hand labels |
+| `scripts/outcomes.py` | publication and citation comparison with matched papers (OpenAlex and the arXiv API) |
 | `paper/figures.py` | figures and the CSVs in `results/` |
 | `cloud/` | run the scan as shards on EC2 (`CENSUS_BUCKET` = an S3 bucket you own) |
 
-`census.py validate` expects the arXiv IDs from Lin's Table 1 in `data/validation/known_positives.txt`.
+`scripts/census.py validate` expects the arXiv IDs from Lin's Table 1 in `data/validation/known_positives.txt`.
 Hand labels contain paper IDs and are not published; they can be shared with venue organisers or researchers
 for verification.
 

@@ -8,9 +8,10 @@ Conditions (same 60 clean papers as phase 2, first 15 pages):
     canary     + hidden request to use the word "tangerine"
     stripped   positive PDF after hiddenprompt_scan.strip() removed the hidden text (the proposed defence)
 
-    python phase2c.py run [--models a,b] [--workers 24] [--budget 40]
-    python phase2c.py report
+    python scripts/phase2c.py run [--models a,b] [--workers 24] [--budget 40]
+    python scripts/phase2c.py report
 """
+import pathlib
 import random
 import sqlite3
 import sys
@@ -23,6 +24,7 @@ import pymupdf
 from botocore.exceptions import ClientError
 
 import audit
+sys.path.insert(1, str(pathlib.Path(__file__).resolve().parents[1]))  # repo root, for hiddenprompt_scan
 import hiddenprompt_scan
 from census import PDF_URL
 from phase2 import CANARY, CANARY_WORD, POSITIVE, REVIEWER, parse, price, weak_len

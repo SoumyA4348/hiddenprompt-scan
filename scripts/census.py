@@ -6,10 +6,10 @@ scanned with hiddenprompt-scan, and discarded; only the scan result is stored. B
 fetched lean (range requests that skip large images, see fetch.py); image bytes are
 fetched only when a scan result could depend on them.
 
-    python census.py list 2507 2508                 # cache month listings
-    python census.py run 2301-2610                  # scan (resumable, Ctrl+C safe)
-    python census.py validate                       # recall on known positives
-    python census.py stats                          # counts per month and verdict
+    python scripts/census.py list 2507 2508                 # cache month listings
+    python scripts/census.py run 2301-2610                  # scan (resumable, Ctrl+C safe)
+    python scripts/census.py validate                       # recall on known positives
+    python scripts/census.py stats                          # counts per month and verdict
 
 Runs at full speed by default. --gentle restores the low-impact mode: background
 priority, 4 workers, 5.5 MB/s, 500 GB/day and 250 GB per run. Either way the run
@@ -36,9 +36,12 @@ import httpx
 import pymupdf
 
 import fetch
+
+HERE = pathlib.Path(__file__).resolve().parent
+ROOT = HERE.parent if HERE.name == "scripts" else HERE   # repo root; EC2 shards run it flat from their work dir
+sys.path.insert(1, str(ROOT))   # hiddenprompt_scan sits at the root
 import hiddenprompt_scan
 
-ROOT = pathlib.Path(__file__).resolve().parent
 DATA = ROOT / "data"
 DB = DATA / "census.sqlite"
 LISTINGS = DATA / "listings"
