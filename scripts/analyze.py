@@ -3,7 +3,7 @@
 Verdicts are re-derived from the stored lexicon hits with the current hiddenprompt-scan rules, so rows
 scanned by older detector versions are scored the same way as new ones.
 
-    python analyze.py [path/to/census.sqlite] [--show]     # --show prints every prompt's hidden text
+    python scripts/analyze.py [path/to/census.sqlite] [--show]     # --show prints every prompt's hidden text
 
 Prompts with one lexicon hit are listed separately: all 18 of Lin's known positives have two or
 more distinct hits, and the one false positive seen so far (dialogue quoted inside a figure) had one.
@@ -11,9 +11,11 @@ Single-hit prompts are checked by hand before they are counted.
 """
 import json
 import math
+import pathlib
 import sqlite3
 import sys
 
+sys.path.insert(1, str(pathlib.Path(__file__).resolve().parents[1]))  # repo root, for hiddenprompt_scan
 import hiddenprompt_scan
 
 

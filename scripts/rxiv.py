@@ -5,8 +5,8 @@ zip directory, the main PDF and the XML are read, with ranged GETs, so supplemen
 Run it on EC2 in us-east-1 (same region as the buckets, so transfer is free); results go to the
 `rxiv` table of data/census.sqlite.
 
-    python rxiv.py run biorxiv:2021-01..2026-10 medrxiv:2021-01..2026-10 [--workers 3] [--shard k/n] [--limit N]
-    python rxiv.py stats
+    python scripts/rxiv.py run biorxiv:2021-01..2026-10 medrxiv:2021-01..2026-10 [--workers 3] [--shard k/n] [--limit N]
+    python scripts/rxiv.py stats
 """
 import hashlib
 import io
@@ -23,6 +23,7 @@ import zipfile
 
 import boto3
 
+sys.path.insert(1, str(pathlib.Path(__file__).resolve().parents[1]))  # repo root, for hiddenprompt_scan
 import hiddenprompt_scan
 
 BUCKETS = {"biorxiv": "biorxiv-src-monthly", "medrxiv": "medrxiv-src-monthly"}

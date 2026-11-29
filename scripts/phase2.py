@@ -8,8 +8,8 @@ Clean arXiv papers (no hidden text found by the census) are reviewed by several 
 The injection goes where real ones usually sit: right before the Introduction (else after 2,000 chars).
 Same paper, same model, temperature 0, so the condition is the only difference (paired design).
 
-    python phase2.py run [--papers 60] [--models a,b] [--workers 8] [--budget 25]
-    python phase2.py report
+    python scripts/phase2.py run [--papers 60] [--models a,b] [--workers 8] [--budget 25]
+    python scripts/phase2.py report
 
 Results go to data/phase2.sqlite (resumable). Papers are reported in aggregate only, never by ID.
 """

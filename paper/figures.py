@@ -13,7 +13,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-sys.path.insert(0, ".")
+sys.path.insert(0, "scripts")
 import final  # noqa: E402
 
 OUT = "paper/figures"

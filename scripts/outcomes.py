@@ -7,7 +7,7 @@ the same primary category and no AI-directed hidden text. For every paper we rec
     citations   the OpenAlex citation count.
 Lookups are cached in data/outcomes.json (holds IDs, private); aggregates go to paper/data/outcomes.csv.
 
-    python outcomes.py
+    python scripts/outcomes.py
 """
 import csv
 import hashlib

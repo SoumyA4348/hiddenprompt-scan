@@ -4,9 +4,9 @@ Every PDF whose verdict is hidden_text or suspect has its hidden runs sent to a 
 answers whether they contain an instruction aimed at an AI system. Flags are then verified by hand.
 The text is untrusted (it may itself be an injection), so it is fenced and the model may only answer JSON.
 
-    python audit.py [db] [--model amazon.nova-micro-v1:0] [--limit N] [--workers 8] [--known]
-    python audit.py [db] --judge deepseek.v3.2      # stricter second stage on rows the screen flagged
-    python audit.py [db] --table rxiv                # bioRxiv/medRxiv rows (keyed by their S3 key)
+    python scripts/audit.py [db] [--model amazon.nova-micro-v1:0] [--limit N] [--workers 8] [--known]
+    python scripts/audit.py [db] --judge deepseek.v3.2      # stricter second stage on rows the screen flagged
+    python scripts/audit.py [db] --table rxiv                # bioRxiv/medRxiv rows (keyed by their S3 key)
 
 --known runs only the rows already judged `prompt`, as a sanity check of the classifier's recall.
 Results go to data/audit.sqlite (judge: data/judge.sqlite) and are resumable. Uses the AWS CLI login (exported credentials).

@@ -24,8 +24,9 @@ p.add_argument("--shards", type=int, default=16)
 p.add_argument("--script", default="census.py")
 a = p.parse_args()
 
-for f in ("census.py", "fetch.py", "hiddenprompt_scan.py", "rxiv.py"):
-    subprocess.run([AWS, "s3", "cp", str(ROOT / f), f"s3://{BUCKET}/in/{f}", "--only-show-errors"], check=True)
+for src in (ROOT / "scripts" / "census.py", ROOT / "scripts" / "fetch.py", ROOT / "hiddenprompt_scan.py",
+            ROOT / "scripts" / "rxiv.py"):   # the shard runs them flat from one directory
+    subprocess.run([AWS, "s3", "cp", str(src), f"s3://{BUCKET}/in/{src.name}", "--only-show-errors"], check=True)
 subprocess.run([AWS, "s3", "sync", str(ROOT / "data" / "listings"), f"s3://{BUCKET}/in/data/listings",
                 "--only-show-errors"], check=True)
 template = (ROOT / "cloud" / "userdata.sh").read_text(encoding="utf-8").replace("\r\n", "\n")
