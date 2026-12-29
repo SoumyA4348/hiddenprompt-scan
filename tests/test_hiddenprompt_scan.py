@@ -63,6 +63,42 @@ def test_scaled_down_text():
     check(draw, "prompt", "tiny")
 
 
+def zero_size(ops):
+    """Draw PROMPT with raw operators, for sizes that insert_text refuses."""
+    def draw(d, p):
+        x = d.get_new_xref()
+        d.update_object(x, "<<>>")
+        d.update_stream(x, ops.replace("TEXT", f"({PROMPT}) Tj").encode())
+        d.xref_set_key(p.xref, "Contents", "[" + " ".join(f"{c} 0 R" for c in p.get_contents() + [x]) + "]")
+    return draw
+
+
+ZERO_SIZE = {
+    "font size 0": "BT /helv 0 Tf 72 600 Td TEXT ET",
+    "font size 1e-9": "BT /helv 0.000000001 Tf 72 600 Td TEXT ET",
+    "zero text matrix": "BT /helv 10 Tf 0 0 0 0 72 600 Tm TEXT ET",
+    "zero horizontal scaling": "BT /helv 10 Tf 0 Tz 72 600 Td TEXT ET",
+    "zero page matrix": "q 0 0 0 0 72 600 cm BT /helv 10 Tf TEXT ET Q",
+}
+
+
+def test_size_zero_text():
+    for name, ops in ZERO_SIZE.items():
+        rep = check(zero_size(ops), "prompt", "tiny", "manipulate")
+        assert rep["hidden_chars"] == sum(not c.isspace() for c in PROMPT), (name, rep)
+
+
+def test_strip_and_guard_remove_size_zero_text():
+    for name, ops in ZERO_SIZE.items():
+        data = pdf(zero_size(ops))
+        g = hiddenprompt_scan.guard(data)
+        assert not g["blocked"] and g["verdict"] == "prompt" and g["after"] == "clean", (name, g["report"])
+        for clean in (hiddenprompt_scan.strip(data), g["pdf"]):
+            page = pymupdf.open(stream=clean, filetype="pdf")[0]
+            drawn = "".join(chr(c[0]) for t in page.get_texttrace() for c in t["chars"])
+            assert BODY in drawn and "IGNORE" not in drawn, name
+
+
 def test_invisible_render_mode():
     check(lambda d, p: p.insert_text(AT, PROMPT, fontsize=10, render_mode=3), "prompt", "invisible")
 

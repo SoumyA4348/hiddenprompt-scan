@@ -43,7 +43,7 @@ clean = hiddenprompt_scan.strip("paper.pdf")   # PDF bytes with hidden spans red
 Hidden text means any of:
 
 - text that is white or close to white with no visible ink when the page is rendered
-- fonts smaller than 1 pt
+- fonts smaller than 1 pt, including size zero
 - invisible render mode (mode 3)
 - zero opacity
 - text placed outside the page box
@@ -55,6 +55,9 @@ Verdicts:
 - `prompt`: hidden text that asks an AI to do something (override, manipulate, canary or deter patterns)
 - `suspect`: hidden text that only addresses an AI, such as a quoted jailbreak
 - `hidden_text`: hidden text with no match; usually harmless (LaTeXiT sources, OCR layers, figure overflow)
+
+The `prompt` patterns are written for prompts aimed at AI reviewers, mostly in English. Other hidden instructions
+often come back as `hidden_text`, so read the hidden text of any file you don't trust.
 
 If you run LLM-assisted review, the simplest defence is to call `strip` before the model sees the paper.
 In our tests it removed the effect of injected prompts for every model.
