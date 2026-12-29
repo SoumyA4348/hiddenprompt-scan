@@ -20,10 +20,11 @@ import unicodedata
 
 import pymupdf
 
-__version__ = "0.2.0"   # 0.2.0: guard() and the MCP server; detection unchanged since 0.1.1
+__version__ = "0.2.1"   # 0.2.1: also finds text of size zero (the census ran on 0.1.1, which does not)
 pymupdf.TOOLS.mupdf_display_errors(False)
 
 TINY_PT = 1.0       # glyphs smaller than this cannot be read on screen or paper
+ZERO_PT = 2e-6      # below this MuPDF leaves the text out of get_text, other readers do not
 LIGHT = 0.9         # text this close to white may vanish on a white page
 INK_MIN = 24        # grey-level spread (0-255) needed to call a span visible
 INK_ZOOM = 2        # render at 144 dpi for the visibility check
@@ -109,6 +110,17 @@ def _spans(page):
                     yield s
 
 
+def _zero_size(page):
+    """Text of size zero as (box, text). Only the text trace reports it; other PDF readers still extract it."""
+    for t in page.get_texttrace():
+        if t["size"] < ZERO_PT and t["chars"]:
+            text = "".join(chr(c[0]) for c in t["chars"])
+            if text.strip():
+                boxes = [pymupdf.Rect(c[3]) for c in t["chars"]]
+                yield pymupdf.Rect(min(b.x0 for b in boxes) - 0.01, min(b.y0 for b in boxes) - 0.01,
+                                   max(b.x1 for b in boxes) + 0.01, max(b.y1 for b in boxes) + 0.01), text
+
+
 def _attr_reasons(s, page_rect) -> set:
     """Reasons a span is hidden that follow from its own attributes."""
     r = set()
@@ -191,6 +203,9 @@ def _page_findings(page, extra_hidden=()):
         else:
             runs.append({"page": page.number + 1, "reasons": set(r), "text": s["text"]})
         last = k
+    zero = " ".join(text for _, text in _zero_size(page))
+    if zero:
+        runs.append({"page": page.number + 1, "reasons": {"tiny"}, "text": zero})
     for text in extra_hidden:
         runs.append({"page": page.number + 1, "reasons": {"layer"}, "text": text})
     return runs, probe
@@ -227,6 +242,9 @@ def strip(source) -> bytes:
                 if r:
                     page.add_redact_annot(s["bbox"])
                     hit = True
+            for box, _ in _zero_size(page):
+                page.add_redact_annot(box, fill=False)
+                hit = True
             if hit:
                 page.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_NONE, graphics=pymupdf.PDF_REDACT_LINE_ART_NONE)
         return doc.tobytes(garbage=3, deflate=True)

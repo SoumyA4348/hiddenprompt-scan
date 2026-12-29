@@ -43,7 +43,7 @@ clean = hiddenprompt_scan.strip("paper.pdf")   # PDF bytes with hidden spans red
 Hidden text means any of:
 
 - text that is white or close to white with no visible ink when the page is rendered
-- fonts smaller than 1 pt
+- fonts smaller than 1 pt, including size zero
 - invisible render mode (mode 3)
 - zero opacity
 - text placed outside the page box
